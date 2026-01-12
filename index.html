@@ -1,0 +1,358 @@
+<!-- 9191461.ru | Плавающая кнопка + пульсация (без постоянного ореола) + подпись 3 сек + маска телефона + Formspree -->
+<style>
+  :root{
+    --cb-main:#2fd2b6;
+    --cb-shadow: rgba(0,0,0,.18);
+    --cb-link:#0aa8ff;
+  }
+
+  /* WRAP */
+  #cb_wrap{
+    position:fixed;
+    right:18px;
+    bottom:18px;
+    width:66px;
+    height:66px;
+    z-index:99999;
+  }
+
+  /* Подпись (на 3 сек + при наведении) */
+  #cb_label{
+    position:absolute;
+    right:78px;
+    bottom:50%;
+    transform: translateY(50%);
+    background:#fff;
+    color:#1a1a1a;
+    font:700 13px/1.2 Arial, sans-serif;
+    padding:10px 12px;
+    border-radius:999px;
+    box-shadow:0 10px 24px rgba(0,0,0,.18);
+    white-space:nowrap;
+    opacity:0;
+    visibility:hidden;
+    transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
+    pointer-events:none;
+  }
+  #cb_label::after{
+    content:"";
+    position:absolute;
+    right:-6px;
+    top:50%;
+    transform: translateY(-50%) rotate(45deg);
+    width:12px; height:12px;
+    background:#fff;
+    box-shadow: 6px 6px 14px rgba(0,0,0,.06);
+  }
+  #cb_label small{
+    display:block;
+    font-weight:600;
+    font-size:11px;
+    opacity:.75;
+    margin-top:2px;
+  }
+  .cb-label-show #cb_label{
+    opacity:1;
+    visibility:visible;
+    transform: translateY(50%) translateX(-2px);
+  }
+
+  /* Пульс-волны (БЕЗ постоянного ореола/тени) */
+  .cb_pulse{
+    position:absolute;
+    left:50%; top:50%;
+    width:66px; height:66px;
+    border-radius:50%;
+    transform: translate(-50%,-50%) scale(.82);
+    border:3px solid rgba(47,210,182,.32);
+    opacity:0;
+    pointer-events:none;
+    animation: cbPulse 1.85s ease-out infinite;
+  }
+  .cb_p2{
+    animation-delay:.62s;
+    border-color: rgba(47,210,182,.22);
+  }
+  @keyframes cbPulse{
+    0%   { transform: translate(-50%,-50%) scale(.82); opacity:.65; }
+    70%  { opacity:.12; }
+    100% { transform: translate(-50%,-50%) scale(1.70); opacity:0; }
+  }
+
+  /* КНОПКА */
+  #cb_fab{
+    position:absolute;
+    left:0; top:0;
+    width:66px;
+    height:66px;
+    border-radius:50%;
+    border:0;
+    cursor:pointer;
+    background:var(--cb-main);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow: 0 12px 28px var(--cb-shadow);
+    transition: transform .12s ease;
+  }
+  #cb_fab:hover{ transform: translateY(-1px); }
+  #cb_fab:active{ transform: translateY(0); }
+  #cb_fab svg{ width:30px; height:30px; fill:#fff; }
+
+  /* Бейдж 24/7 (если не нужен — скажи, уберу) */
+  #cb_badge{
+    position:absolute;
+    right:-6px;
+    top:-6px;
+    background:#ff3b30;
+    color:#fff;
+    font:700 13px/1 Arial, sans-serif;
+    padding:8px 10px;
+    border-radius:999px;
+    box-shadow:0 10px 20px rgba(0,0,0,.18);
+    letter-spacing:.2px;
+    pointer-events:none;
+  }
+
+  /* МОДАЛКА */
+  #cb_modal{ display:none; position:fixed; inset:0; z-index:100000; background:rgba(0,0,0,.45); }
+  #cb_box{
+    max-width:380px;
+    margin:12vh auto;
+    background:#fff;
+    border-radius:16px;
+    padding:16px;
+    box-shadow:0 12px 40px rgba(0,0,0,.25);
+    font-family: Arial, sans-serif;
+  }
+  #cb_box input, #cb_box select{
+    width:100%;
+    box-sizing:border-box;
+    padding:10px;
+    border:1px solid #ddd;
+    border-radius:10px;
+    font-size:14px;
+  }
+  #cb_send{
+    width:100%;
+    padding:10px;
+    border:0;
+    border-radius:10px;
+    cursor:pointer;
+    background:var(--cb-main);
+    color:#fff;
+    font-weight:700;
+  }
+  #cb_x{ border:0; background:transparent; font-size:18px; cursor:pointer; }
+
+  /* Аккуратная маленькая галочка */
+  #cb_check{
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    font-size:12px;
+    line-height:1.25;
+    color:#444;
+    margin-top:2px;
+  }
+  #cb_check input{ width:14px; height:14px; margin-top:2px; }
+  #cb_check a{
+    color:var(--cb-link);
+    text-decoration:none;
+    border-bottom:1px dotted rgba(10,168,255,.7);
+  }
+  #cb_check a:hover{ border-bottom-style:solid; }
+
+  #cb_status{ font-size:12px; opacity:.85; margin-top:8px; }
+
+  @media (max-width: 420px){
+    #cb_wrap{ right:14px; bottom:74px; }
+    #cb_label{ right:76px; font-size:12px; }
+  }
+</style>
+
+<div id="cb_wrap">
+  <div id="cb_label">
+    Обратный звонок
+    <small>Ответим быстро</small>
+  </div>
+
+  <span class="cb_pulse cb_p1"></span>
+  <span class="cb_pulse cb_p2"></span>
+
+  <button id="cb_fab" aria-label="Обратный звонок">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.11.37 2.31.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.85 21 3 13.15 3 3a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.27.2 2.47.57 3.58a1 1 0 0 1-.24 1.01l-2.2 2.2z"/>
+    </svg>
+  </button>
+
+  <span id="cb_badge">24/7</span>
+</div>
+
+<div id="cb_modal">
+  <div id="cb_box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <strong>Перезвоните мне</strong>
+      <button id="cb_x" aria-label="Закрыть">✖</button>
+    </div>
+
+    <iframe name="cb_iframe" id="cb_iframe" style="display:none;"></iframe>
+
+    <form id="cb_form" target="cb_iframe" method="POST" style="margin-top:12px;display:grid;gap:10px;">
+      <input id="cb_phone" name="phone" placeholder="Телефон *" inputmode="tel" autocomplete="tel" required>
+
+      <select name="when" required>
+        <option value="" selected disabled>Когда вам удобно получить звонок?</option>
+        <option>Срочно</option>
+        <option>В течении часа</option>
+        <option>Сегодня в течении дня</option>
+        <option>Сегодня с 6 до 12</option>
+        <option>Сегодня с 12 до 17</option>
+        <option>Сегодня с 17 до 22</option>
+        <option>Завтра с 6 до 12</option>
+        <option>Завтра с 12 до 17</option>
+        <option>Завтра с 17 до 22</option>
+      </select>
+
+      <input name="name" placeholder="Ваше имя (необязательно)">
+      <input type="hidden" name="page" id="cb_page">
+
+      <input type="hidden" name="_subject" value="Заявка на обратный звонок — 9191461.ru">
+      <input type="hidden" name="_format" value="plain">
+
+      <label id="cb_check">
+        <input type="checkbox" required>
+        <span>
+          Принимаю
+          <a href="https://9191461.ru/__user_agreement" target="_blank" rel="noopener">соглашение</a>
+          и
+          <a href="https://9191461.ru/__privacy_policy" target="_blank" rel="noopener">политику</a>
+        </span>
+      </label>
+
+      <button id="cb_send" type="submit">Заказать</button>
+      <div id="cb_status"></div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const FORM_ENDPOINT = "https://formspree.io/f/xdaaonvz";
+
+  const wrap = document.getElementById('cb_wrap');
+  const fab = document.getElementById('cb_fab');
+  const modal = document.getElementById('cb_modal');
+  const closeBtn = document.getElementById('cb_x');
+  const form = document.getElementById('cb_form');
+  const iframe = document.getElementById('cb_iframe');
+  const statusEl = document.getElementById('cb_status');
+  const pageEl = document.getElementById('cb_page');
+  const phoneInput = document.getElementById('cb_phone');
+
+  // Подпись: на 3 секунды при загрузке + при наведении/фокусе
+  function showLabelTemporarily(){
+    wrap.classList.add('cb-label-show');
+    setTimeout(()=> wrap.classList.remove('cb-label-show'), 3000);
+  }
+  if (document.readyState === "complete") showLabelTemporarily();
+  else window.addEventListener('load', showLabelTemporarily);
+
+  fab.addEventListener('mouseenter', ()=> wrap.classList.add('cb-label-show'));
+  fab.addEventListener('mouseleave', ()=> wrap.classList.remove('cb-label-show'));
+  fab.addEventListener('focus', ()=> wrap.classList.add('cb-label-show'));
+  fab.addEventListener('blur', ()=> wrap.classList.remove('cb-label-show'));
+
+  // Открыть/закрыть модалку
+  fab.onclick = () => { modal.style.display = 'block'; statusEl.textContent = ''; };
+  closeBtn.onclick = () => modal.style.display = 'none';
+  modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+
+  // === Маска телефона +7 (___) ___-__-__ ===
+  function onlyDigits(s){ return (s || "").replace(/\D/g, ""); }
+
+  function normalizeDigits(d){
+    // 8XXXXXXXXXX -> 7XXXXXXXXXX
+    if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1);
+    // 10 цифр -> добавляем 7
+    if (d.length === 10) d = '7' + d;
+    // если есть цифры, но первая не 7 — принудительно заменим на 7
+    if (d.length >= 1 && d[0] !== '7') d = '7' + d.slice(1);
+    // максимум 11 (7 + 10)
+    if (d.length > 11) d = d.slice(0, 11);
+    return d;
+  }
+
+  function formatPhone(d){
+    // d: "7" + до 10 цифр
+    let res = "+7 (";
+    const p = d.slice(1); // до 10 цифр
+    const a = p.slice(0,3);
+    const b = p.slice(3,6);
+    const c = p.slice(6,8);
+    const e = p.slice(8,10);
+
+    res += a;
+    if (a.length < 3) return res;
+    res += ") " + b;
+    if (b.length < 3) return res;
+    res += "-" + c;
+    if (c.length < 2) return res;
+    res += "-" + e;
+    return res;
+  }
+
+  function setCursorToEnd(el){
+    const v = el.value;
+    el.setSelectionRange(v.length, v.length);
+  }
+
+  function applyMask(){
+    let d = onlyDigits(phoneInput.value);
+    d = normalizeDigits(d);
+    if (!d){
+      phoneInput.value = "";
+      return;
+    }
+    // если только "7" — покажем "+7 ("
+    if (d.length === 1){
+      phoneInput.value = "+7 (";
+      setCursorToEnd(phoneInput);
+      return;
+    }
+    phoneInput.value = formatPhone(d);
+    setCursorToEnd(phoneInput);
+  }
+
+  phoneInput.addEventListener('focus', () => {
+    if (!phoneInput.value) phoneInput.value = "+7 (";
+    setCursorToEnd(phoneInput);
+  });
+  phoneInput.addEventListener('input', applyMask);
+  phoneInput.addEventListener('paste', () => setTimeout(applyMask, 0));
+
+  // Отправка (валидируем телефон, ставим action, пишем статус)
+  form.addEventListener('submit', (e) => {
+    const d = normalizeDigits(onlyDigits(phoneInput.value));
+    const ok = (d.length === 11); // 7 + 10 цифр
+
+    if (!ok){
+      e.preventDefault();
+      statusEl.textContent = "Введите номер в формате +7 (___) ___-__-__";
+      phoneInput.focus();
+      return;
+    }
+
+    statusEl.textContent = "Отправляю…";
+    pageEl.value = location.href;
+    form.action = FORM_ENDPOINT;
+  });
+
+  // “успех” после загрузки iframe
+  iframe.addEventListener('load', () => {
+    if (statusEl.textContent === "Отправляю…") {
+      statusEl.textContent = "Готово! Мы скоро перезвоним 🙂";
+      form.reset();
+      setTimeout(()=> modal.style.display='none', 900);
+    }
+  });
+</script>
