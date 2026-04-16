@@ -226,6 +226,9 @@
   var msg = document.getElementById("rq4_msg");
   var sendBtn = document.getElementById("rq4_send");
   var lastActiveElement = null;
+  if (!btn || !modal || !form || !phone || !msg || !sendBtn || !closeBtn || !cancelBtn) {
+    return;
+  }
 
   function showTip3s(){
     tip.classList.add("rq4_show");
