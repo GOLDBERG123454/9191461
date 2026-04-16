@@ -15,7 +15,7 @@
   #rq4_btnwrap{ position:relative; display:inline-block; }
 
   #rq4_tip{
-    position:absolute; bottom:calc(100% + 10px);
+    position:absolute; top:calc(100% + 10px);
     background:#0f172a; color:#fff; font-size:13px; line-height:1.2;
     padding:10px 12px; border-radius:12px;
     box-shadow:0 10px 25px rgba(0,0,0,.25);
@@ -25,15 +25,15 @@
   }
   #rq4_tip.rq4_tip_right{ right:0; transform:translateY(0); }
   #rq4_tip.rq4_tip_right:after{
-    content:""; position:absolute; right:16px; top:100%;
-    border:8px solid transparent; border-top-color:#0f172a;
+    content:""; position:absolute; right:16px; bottom:100%;
+    border:8px solid transparent; border-bottom-color:#0f172a;
   }
   #rq4_tip.rq4_tip_left{ left:0; transform:translateY(0); }
   #rq4_tip.rq4_tip_left:after{
-    content:""; position:absolute; left:16px; top:100%;
-    border:8px solid transparent; border-top-color:#0f172a;
+    content:""; position:absolute; left:16px; bottom:100%;
+    border:8px solid transparent; border-bottom-color:#0f172a;
   }
-  #rq4_tip.rq4_show{ opacity:1; transform:translateY(-2px); }
+  #rq4_tip.rq4_show{ opacity:1; transform:translateY(2px); }
 
   #rq4_btn{
     position:relative; display:inline-flex; align-items:center; justify-content:center; gap:10px;
